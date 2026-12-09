@@ -1,0 +1,29 @@
+name: Upload scheduled videos to YouTube
+
+on:
+  schedule:
+    - cron: "0 * * * *"  # every hour; adjust as needed
+  workflow_dispatch: {}   # allows manual "Run workflow" trigger
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run upload script
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+          SHEET_NAME: Schedule
+          TIMEZONE: "Asia/Kolkata"
+        run: python scripts/upload_videos.py
